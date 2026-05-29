@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raws Snos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e10;
+    --surface: #16161a;
+    --surface2: #1c1c21;
+    --border: #2a2a30;
+    --border2: #333340;
+    --text: #f0f0f4;
+    --muted: #6b6b7a;
+    --blue: #4d8eff;
+    --blue-dim: #1a2d55;
+    --blue-glow: rgba(77,142,255,0.12);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .page { display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; }
+  .page.active { display: flex; }
+
+  /* ─── HEADER ─── */
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(34px, 9vw, 54px);
+    font-weight: 800; letter-spacing: -1px; line-height: 1; color: var(--text);
+  }
+  .header h1 span { color: var(--blue); }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; width: 100%;
+  }
+
+  .field-label {
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  .input-wrap { position: relative; margin-bottom: 16px; }
+  .input-wrap svg {
+    position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%); color: var(--muted);
+    width: 16px; height: 16px; pointer-events: none;
+  }
+
+  input[type="text"] {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 15px; font-weight: 400;
+    padding: 13px 14px 13px 42px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]::placeholder { color: var(--muted); }
+  input[type="text"]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+  .btn-main {
+    width: 100%; background: var(--blue); color: #fff; border: none;
+    border-radius: 10px; font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.3px;
+    padding: 14px; cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s; margin-bottom: 20px;
+  }
+  .btn-main:hover { opacity: 0.88; }
+  .btn-main:active { transform: scale(0.99); opacity: 0.8; }
+
+  .speed-row {
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border); padding-top: 18px;
+  }
+  .speed-label { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+  .speed-val { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: var(--blue); }
+  .speed-bar-wrap { flex: 1; margin: 0 14px; height: 3px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .speed-bar { height: 100%; background: var(--blue); border-radius: 99px; transition: width 0.8s ease; }
+
+  /* ─── PROFILE TRIGGER ─── */
+  .profile-trigger {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 16px; padding: 11px 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 40px; cursor: pointer;
+    transition: border-color 0.15s; width: 100%;
+  }
+  .profile-trigger:hover { border-color: var(--blue); }
+
+  .profile-trigger-ava {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0; overflow: hidden;
+    background: var(--surface2); border: 1px solid var(--border);
+  }
+
+  .profile-trigger-info { flex: 1; }
+  .profile-trigger-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .profile-trigger-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .profile-trigger-arrow { color: var(--muted); }
+
+  /* ─── PROFILE PAGE ─── */
+  .profile-page-header {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; margin-bottom: 28px;
+  }
+  .back-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted);
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: color 0.15s, border-color 0.15s; flex-shrink: 0;
+  }
+  .back-btn:hover { color: var(--text); border-color: var(--border2); }
+  .profile-page-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+
+  /* Current avatar big */
+  .ava-section {
+    display: flex; flex-direction: column; align-items: center;
+    margin-bottom: 24px; width: 100%;
+  }
+  .ava-current {
+    width: 88px; height: 88px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; margin-bottom: 10px;
+    background: var(--surface2); border: 2px solid var(--border);
+    overflow: hidden;
+  }
+  .ava-hint { font-size: 12px; color: var(--muted); }
+
+  /* Avatar grid */
+  .ava-grid-label {
+    font-size: 11px; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 12px; align-self: flex-start;
+  }
+  .ava-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; width: 100%; margin-bottom: 24px;
+  }
+  .ava-option {
+    aspect-ratio: 1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; cursor: pointer;
+    background: var(--surface2); border: 2px solid var(--border);
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .ava-option:hover { border-color: var(--blue); transform: scale(1.06); }
+  .ava-option.selected { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+  /* Form */
+  .profile-form {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 16px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .form-input {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 15px; font-weight: 400; padding: 12px 14px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-input::placeholder { color: var(--muted); }
+  .form-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+  .btn-save {
+    width: 100%; background: var(--blue); color: #fff; border: none;
+    border-radius: 10px; font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600; padding: 14px; cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-save:hover { opacity: 0.88; }
+  .btn-save:active { transform: scale(0.99); }
+
+  .save-notice {
+    display: none; align-items: center; gap: 8px;
+    background: #0f1f15; border: 1px solid #1e4028;
+    border-radius: 8px; padding: 10px 14px; margin-top: 12px;
+    font-size: 13px; color: #5ecb8a; width: 100%;
+  }
+  .save-notice.show { display: flex; }
+
+  /* ─── MODALS ─── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(4px);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-top: 2px solid var(--blue); border-radius: 16px;
+    padding: 28px 24px 24px; width: 100%; max-width: 360px;
+    position: relative; animation: fadeUp 0.2s ease;
+  }
+  @keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+  .modal-close {
+    position: absolute; right: 16px; top: 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--muted);
+    width: 28px; height: 28px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal-icon {
+    width: 44px; height: 44px; background: var(--blue-dim);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+  }
+  .modal-icon svg { width: 22px; height: 22px; color: var(--blue); }
+
+  .modal h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .modal-desc { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+  .modal-target {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px; font-size: 13px;
+    color: var(--muted); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .modal-target span { color: var(--text); font-weight: 500; }
+
+  .channels-label { font-size: 10px; letter-spacing: 2.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+
+  .channel-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+    text-decoration: none; color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .channel-item:hover { border-color: var(--blue); background: #1a1e2a; }
+
+  .channel-ava {
+    width: 36px; height: 36px; background: var(--blue-dim);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--blue); flex-shrink: 0;
+  }
+  .channel-name { font-size: 14px; font-weight: 500; }
+  .channel-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .channel-arrow { margin-left: auto; color: var(--muted); }
+
+  .btn-check {
+    width: 100%; background: transparent;
+    border: 1px solid var(--border2); border-radius: 10px;
+    color: var(--text); font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 500; padding: 13px;
+    margin-top: 14px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-check:hover { border-color: var(--blue); background: var(--blue-glow); }
+
+  .error-box {
+    display: none; align-items: flex-start; gap: 10px;
+    background: #1a1218; border: 1px solid #3a1f28;
+    border-radius: 8px; padding: 11px 14px; margin-top: 12px;
+    font-size: 13px; color: #e07090; line-height: 1.5;
+  }
+  .error-box.show { display: flex; }
+  .error-box svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ═══ MAIN PAGE ═══ -->
+<div class="page active" id="mainPage">
+  <div class="header">
+    <h1>Raws<br><span>Snos</span></h1>
+  </div>
+
+  <div class="card">
+    <div class="field-label">Цель</div>
+    <div class="input-wrap">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <input type="text" id="targetInput" placeholder="@username или ID пользователя" autocomplete="off"/>
+    </div>
+    <button class="btn-main" onclick="startAction()">Снести аккаунт</button>
+    <div class="speed-row">
+      <span class="speed-label">Скорость</span>
+      <div class="speed-bar-wrap">
+        <div class="speed-bar" id="speedBar" style="width:0%"></div>
+      </div>
+      <span class="speed-val" id="speedVal">—</span>
+    </div>
+  </div>
+
+  <div class="profile-trigger" onclick="goProfile()">
+    <div class="profile-trigger-ava" id="triggerAva">😊</div>
+    <div class="profile-trigger-info">
+      <div class="profile-trigger-name" id="triggerName">@username</div>
+      <div class="profile-trigger-sub">Личный кабинет</div>
+    </div>
+    <svg class="profile-trigger-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══ PROFILE PAGE ═══ -->
+<div class="page" id="profilePage">
+  <div class="profile-page-header">
+    <button class="back-btn" onclick="goMain()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="profile-page-title">Профиль</span>
+  </div>
+
+  <div class="ava-section">
+    <div class="ava-current" id="avaCurrent">😊</div>
+    <div class="ava-hint">Выберите аватарку ниже</div>
+  </div>
+
+  <div class="ava-grid-label" style="width:100%;">Выберите аватарку</div>
+  <div class="ava-grid" id="avaGrid"></div>
+
+  <div class="profile-form">
+    <div class="form-group">
+      <label class="form-label">Никнейм</label>
+      <input class="form-input" type="text" id="nickInput" placeholder="Введите никнейм"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" type="text" id="userInput" placeholder="@username"/>
+    </div>
+  </div>
+
+  <button class="btn-save" style="width:100%;" onclick="saveProfile()">Сохранить</button>
+
+  <div class="save-notice" id="saveNotice">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    Профиль сохранён
+  </div>
+</div>
+
+<!-- ═══ SUB MODAL ═══ -->
+<div class="overlay" id="subOverlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSubModal()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+    <div class="modal-icon">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <h2>Доступ ограничен</h2>
+    <div class="modal-desc">Для выполнения операции необходима верификация через подписку.</div>
+    <div class="modal-target">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      Цель: <span id="targetDisplay">—</span>
+    </div>
+    <div class="channels-label">Подписаться на каналы</div>
+    <a class="channel-item" href="https://t.me/+IffKPx5mLvpmYjhi" target="_blank">
+      <div class="channel-ava">C1</div>
+      <div>
+        <div class="channel-name">Канал 1</div>
+        <div class="channel-sub">Подписаться</div>
+      </div>
+      <svg class="channel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </a>
+    <a class="channel-item" href="https://t.me/+lfukqAvLbG8yYjIy" target="_blank">
+      <div class="channel-ava">C2</div>
+      <div>
+        <div class="channel-name">Канал 2</div>
+        <div class="channel-sub">Подписаться</div>
+      </div>
+      <svg class="channel-arrow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="14" height="14">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </a>
+    <button class="btn-check" id="checkBtn" onclick="checkSub()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      Проверить подписку
+    </button>
+    <div class="error-box" id="errorBox">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+      Вы не подписаны на канал. Подпишитесь и попробуйте снова.
+    </div>
+  </div>
+</div>
+
+<script>
+  var AVATARS = ['😊','😎','🤖','👾','🦊','🐺','🎭','🔥'];
+  var selectedAva = '😊';
+  var savedNick = '';
+  var savedUser = '';
+
+  // Build avatar grid
+  var grid = document.getElementById('avaGrid');
+  AVATARS.forEach(function(em, i) {
+    var el = document.createElement('div');
+    el.className = 'ava-option' + (i === 0 ? ' selected' : '');
+    el.textContent = em;
+    el.onclick = function() {
+      document.querySelectorAll('.ava-option').forEach(function(x){ x.classList.remove('selected'); });
+      el.classList.add('selected');
+      selectedAva = em;
+      document.getElementById('avaCurrent').textContent = em;
+    };
+    grid.appendChild(el);
+  });
+
+  function goProfile() {
+    document.getElementById('mainPage').classList.remove('active');
+    document.getElementById('profilePage').classList.add('active');
+    document.getElementById('saveNotice').classList.remove('show');
+    // pre-fill fields with saved values
+    document.getElementById('nickInput').value = savedNick;
+    document.getElementById('userInput').value = savedUser;
+  }
+
+  function goMain() {
+    document.getElementById('profilePage').classList.remove('active');
+    document.getElementById('mainPage').classList.add('active');
+  }
+
+  function saveProfile() {
+    savedNick = document.getElementById('nickInput').value.trim();
+    savedUser = document.getElementById('userInput').value.trim();
+
+    var displayName = savedNick || savedUser || '@username';
+    document.getElementById('triggerName').textContent = displayName;
+    document.getElementById('triggerAva').textContent = selectedAva;
+
+    var notice = document.getElementById('saveNotice');
+    notice.classList.add('show');
+    setTimeout(function(){ notice.classList.remove('show'); }, 2200);
+  }
+
+  function animateSpeed() {
+    var mins = Math.floor(Math.random() * 10) + 1;
+    document.getElementById('speedBar').style.width = (mins / 10 * 100) + '%';
+    document.getElementById('speedVal').textContent = mins + ' мин';
+  }
+
+  function startAction() {
+    var val = document.getElementById('targetInput').value.trim();
+    document.getElementById('targetDisplay').textContent = val || '—';
+    document.getElementById('errorBox').classList.remove('show');
+    animateSpeed();
+    document.getElementById('subOverlay').classList.add('active');
+  }
+
+  function closeSubModal() {
+    document.getElementById('subOverlay').classList.remove('active');
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  function checkSub() {
+    var btn = document.getElementById('checkBtn');
+    var err = document.getElementById('errorBox');
+    err.classList.remove('show');
+    btn.disabled = true;
+    btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16" style="animation:spin 0.8s linear infinite"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg> Проверяем...';
+    setTimeout(function() {
+      btn.disabled = false;
+      btn.innerHTML = '<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Проверить подписку';
+      err.classList.add('show');
+    }, 1600);
+  }
+
+  document.getElementById('subOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeSubModal();
+  });
+</script>
+
+</body>
+</html>
